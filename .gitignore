@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Engine (too large, downloaded via download_stockfish.py)
+engine/
+*.exe
+*.zip
+
+# Models & datasets (generated/trained by user)
+models/
+yolo_dataset/
+*.pt
+
+# Runtime data (user-specific)
+screenshots/
+templates/
+config/
+debug_output/
+
+# Temp scripts
+create_repo.py
+git_push.py
+fix_push.py
