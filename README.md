@@ -6,7 +6,7 @@ Schach-Screenshots des Duolingo-Schachspiels auswertet und Zuege mit der staerks
 ## Features
 
 - **Stockfish Download**: Holt automatisch den neuesten offiziellen Release (AVX2/BMI2).
-- **ADB-Steuerung**: Screenshots, Tap und Swipe Input.
+- **ADB-Steuerung**: Screenshots und Touch-Eingaben.
 - **Manuelle Kalibrierung**: Tkinter-GUI zum pixel-genauen Einrahmen des Bretts.
 - **Manuelle Templates**: Tkinter-GUI zum pixel-genauen Ausschneiden aller Figuren.
 - **Board-Erkennung**: OpenCV Template-Matching pro Feld -> python-chess Board.
@@ -27,21 +27,34 @@ Schach-Screenshots des Duolingo-Schachspiels auswertet und Zuege mit der staerks
 4. Kalibrierung: `python calibrate.py`
 5. Templates erstellen: `python create_templates.py`
 
-## Bot starten
+## Kommandozeilen-Hilfe
 
-```
-python chess_bot.py --color white --depth 15 --movetime 1500
+Die aktuelle Liste der Optionen liefert nach Installation der Python-Abhängigkeiten:
+
+```sh
+python chess_bot.py --help
 ```
 
-Optionen:
-- `--color white|black`
-- `--depth N` / `--movetime MS`
-- `--white-at-bottom` / `--black-at-bottom`
-- `--poll S` Sekunden zwischen Polls
-- `--no-swipe` Tap statt Swipe
-- `--promote q|r|b|n`
-- `--dry-run` keine Touch-Inputs
-- `--once` ein Zyklus
+Die früher dokumentierten Optionen `--color`, `--white-at-bottom`,
+`--black-at-bottom` und `--no-swipe` existieren nicht mehr.
+
+**Wichtig:** `--dry-run` unterbindet Touch-Eingaben im geprüften Zug-Zweig,
+ist aber kein Offline-Modus. Bei normaler Initialisierung wird weiterhin auf
+ADB zugegriffen, die Engine gestartet und im Ablauf können Screenshots
+erstellt werden. Verwende diesen Modus daher nicht als Ersatz für einen Test
+ohne Gerätezugriff.
+
+## Offline-Tests
+
+```sh
+python -m unittest discover -s tests -v
+```
+
+Die Tests prüfen die Kommandozeilen-Hilfe, ungültige numerische Argumente,
+den isolierten Dry-Run-Zweig mit simulierten Abhängigkeiten sowie unter POSIX
+die Berechtigungen neu erstellter Laufzeitordner. Sie kontaktieren kein
+Android-Gerät und starten keine Stockfish-Engine. Sie sind kein Nachweis
+einer funktionierenden Bilderkennung oder Geräteanbindung.
 
 ## Ordnerstruktur
 
@@ -49,3 +62,7 @@ Optionen:
 - `templates/` Figuren-Templates
 - `config/` calibration.json
 - `screenshots/` gemachte Screenshots
+
+Laufzeitordner werden unter POSIX mit privaten Berechtigungen (0700) angelegt.
+Die Berechtigungen bereits vorhandener Verzeichnisse werden nicht verändert.
+Prüfe diese separat, besonders bei Screenshots und Kalibrierungsdaten.
