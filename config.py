@@ -11,4 +11,6 @@ CONFIG_FILE = os.path.join(CONFIG_DIR, "calibration.json")
 ENGINE_PATH_FILE = os.path.join(ENGINE_DIR, "engine_path.json")
 
 for d in (ENGINE_DIR, TEMPLATES_DIR, CONFIG_DIR, SCREENSHOTS_DIR):
-    os.makedirs(d, exist_ok=True)
+    # Screenshots and calibration data must not be readable by other local users.
+    # Existing directories retain permissions chosen by the operator.
+    os.makedirs(d, mode=0o700, exist_ok=True)
