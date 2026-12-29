@@ -269,8 +269,10 @@ def main():
         tap_delay=args.tap_delay,
     )
     if args.once:
-        bot.run_once()
-        bot.engine.quit()
+        try:
+            bot.run_once()
+        finally:
+            bot.engine.quit()
     else:
         bot.run_loop(max_moves=args.max_moves)
 
