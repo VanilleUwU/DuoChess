@@ -54,6 +54,18 @@ class OfflineSafetyTests(unittest.TestCase):
                 self.module.main()
         self.assertEqual(exc.exception.code, 2)
 
+    def test_once_cleans_up_engine_on_failure(self):
+        bot = Mock()
+        failure = RuntimeError("synthetic capture failure")
+        bot.run_once.side_effect = failure
+        with patch.object(self.module, "ChessBot", return_value=bot), \
+                patch.object(sys, "argv", ["chess_bot.py", "--once", "--dry-run"]):
+            with self.assertRaises(RuntimeError) as caught:
+                self.module.main()
+        self.assertIs(caught.exception, failure)
+        bot.run_once.assert_called_once_with()
+        bot.engine.quit.assert_called_once_with()
+
     def test_dry_run_never_sends_touch_input(self):
         bot = self.module.ChessBot.__new__(self.module.ChessBot)
         bot.board_rect = (0, 0, 80, 80)
