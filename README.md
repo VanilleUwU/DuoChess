@@ -52,7 +52,8 @@ python -m unittest discover -s tests -v
 
 Die Tests prüfen die Kommandozeilen-Hilfe, ungültige numerische Argumente,
 den isolierten Dry-Run-Zweig mit simulierten Abhängigkeiten sowie unter POSIX
-die Berechtigungen neu erstellter Laufzeitordner. Sie kontaktieren kein
+die Berechtigungen neu erstellter Laufzeitordner. Simulierte UCI-Ausgaben prüfen zudem,
+ob ein Engine-Abbruch beim Start und bei der Zugsuche erkannt wird. Sie kontaktieren kein
 Android-Gerät und starten keine Stockfish-Engine. Sie sind kein Nachweis
 einer funktionierenden Bilderkennung oder Geräteanbindung.
 

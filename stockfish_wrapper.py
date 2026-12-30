@@ -38,6 +38,13 @@ class StockfishEngine:
             bufsize=1,
             universal_newlines=True,
         )
+        try:
+            self._initialize_uci()
+        except BaseException:
+            self.quit()
+            raise
+
+    def _initialize_uci(self):
         self._send("uci")
         self._wait_for("uciok")
 
@@ -51,7 +58,7 @@ class StockfishEngine:
         # MultiPV = 1: nur den besten Zug berechnen (schneller + staerker)
         self.set_option("MultiPV", 1)
         print(f"Stockfish konfiguriert: Threads={threads}, Hash=256MB, "
-              f"Skill=20, Depth={depth}, Movetime={movetime_ms}ms")
+              f"Skill=20, Depth={self.depth}, Movetime={self.movetime_ms}ms")
 
         self._send("isready")
         self._wait_for("readyok")
@@ -64,11 +71,14 @@ class StockfishEngine:
     def _readline(self, timeout: float = 5.0):
         result = {"line": None}
         def reader():
-            result["line"] = self.proc.stdout.readline().rstrip("\n")
+            result["line"] = self.proc.stdout.readline()
         t = threading.Thread(target=reader, daemon=True)
         t.start()
         t.join(timeout)
-        return result["line"]
+        line = result["line"]
+        if line == "":
+            raise RuntimeError("Stockfish-Ausgabe unerwartet beendet (EOF)")
+        return None if line is None else line.rstrip("\n")
 
     def _wait_for(self, token: str):
         while True:
@@ -105,3 +115,4 @@ class StockfishEngine:
             self.proc.wait(timeout=3)
         except Exception:
             self.proc.kill()
+            self.proc.wait()
